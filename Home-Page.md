@@ -115,5 +115,149 @@ That's it, your inventory includes every devices you have in netbox, with their 
 
 #### Case 3
 
+__Synopsis__: I would like to have my devices grouped. Indeed, I want a group per tag and per device role, including the proper devices.
 
+Ok, let's introduce the 'group_by' feature. Starting from the previous example, we have the following configuration.
+```yaml
+netbox:
+  api:
+    url: "http(s)?://url.to.my.netbox.com"
+  import:
+    dcim:
+      devices:
+        host_vars:
+          - ip: .primary_ip.address
+        group_by:
+          - .device_role.name
+          - .tags
+```
 
+We then add the group_by feature. It is added on the same level as host_vars and is a list. We specify which variables should be used to group elements using jq queries on the output of netbox API (we shall see a little further how to take other variables into account).
+Here, we use:
+ - '.device_role.name': jq will resolve this to the device role name
+ - '.tags': jq will resolve this a the list of tags of the device. Since it is a list, every value in it will be used to create a new group and to add the current device in it.
+
+__Example__:
+*A device which role name is "backbone" and tags are ["tor", "hosting"], will be available in groups backone, tor and hosting.*
+
+*__Attention__: Keep in mind, that whatever you do, an element is always stored by default in two groups: the 'all' group, and the group corresponding to its type (devices, prefixes, etc.)*
+
+#### Case 4
+
+__Synopsis__: Yeah that's cool. But I would like to import racks also, with their site as hostvars and group them by tags. But some of the tags might overlap with devices tags...
+
+No problem. First, let's add the racks.
+```yaml
+netbox:
+  api:
+    url: "http(s)?://url.to.my.netbox.com"
+  import:
+    dcim:
+      racks:
+        group_prefix: "racks_"
+        group_by:
+          - .tags
+        host_vars:
+          - site: .site.name
+      devices:
+        host_vars:
+          - ip: .primary_ip.address
+        group_by:
+          - .device_role.name
+          - .tags
+```
+
+This allows us to have racks loaded with their site name in the host var 'site'. Moreover, they are grouped by tags.
+Please pay attention to the "group_prefix" statement. It is a string that will be added in front of every group created to hold racks. So if the tag, say 'hosting', was common to both devices and racks, they would not be mixed together in the same group:
+ - Devices would be inserted in the group 'hosting'
+ - Racks would be inserted in the group 'racks_hosting'
+
+*__Tips__: Keep in mind that a group name is unique. Grouping elements using values that might overlap will lead to having several kinds of elements in one group. To avoir this, you can use 'group_prefix'*
+
+#### Case 5
+
+__Synopsis__: Okay. What if I want to group elements according to a variable I created in hostvars. It is not available in netbox output, how do I do ?
+
+Ok, now we introduce the notion of namespace. There are three of them in Yaani. But for now, we only have seen two of them :
+ - import namespace: What netbox API returned
+ - build namespace: The variables you described in the 'host_vars' section.
+
+When you use a jq query, you can specify in which namespace you want you query to be resolved.
+
+In the previous configuration file, all jq queries are resolved in the import namespace, it is the default behaviour.
+```yaml
+netbox:
+  api:
+    url: "http(s)?://url.to.my.netbox.com"
+  import:
+    dcim:
+      racks:
+        group_prefix: "racks_"
+        group_by:
+          - .tags
+        host_vars:
+          - site: .site.name
+      devices:
+        host_vars:
+          - ip: .primary_ip.address
+        group_by:
+          - .device_role.name
+          - .tags
+```
+
+To target another one, just add the following particles in front of the query:
+```[bis]#```
+
+For example:
+ - ```b#.site``` is resolved in the build namespace
+ - ```i#.tags``` or ```.tags``` is resolved in the import namespace
+
+So, if you want to group racks by site, you could use either:
+```yaml
+...
+  import:
+    dcim:
+      racks:
+        group_prefix: "racks_"
+        group_by:
+          - .tags
+          - .site.name # or i#.site.name
+        host_vars:
+          - site: .site.name
+```
+or
+```yaml
+...
+  import:
+    dcim:
+      racks:
+        group_prefix: "racks_"
+        group_by:
+          - .tags
+          - b#.site
+        host_vars:
+          - site: .site.name
+```
+*(Since the 'site' variable is declared in 'host_vars')*
+
+Finally, we have the following configuration:
+```yaml
+netbox:
+  api:
+    url: "http(s)?://url.to.my.netbox.com"
+  import:
+    dcim:
+      racks:
+        group_prefix: "racks_"
+        group_by:
+          - .tags
+          - b#.site
+        host_vars:
+          - site: .site.name
+      devices:
+        host_vars:
+          - ip: .primary_ip.address
+        group_by:
+          - .device_role.name
+          - .tags
+```
