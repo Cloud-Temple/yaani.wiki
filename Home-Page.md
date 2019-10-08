@@ -1,8 +1,8 @@
 # Yaani - Yet another Ansible Netbox inventory
 
-Yaani is an ansible dynamic inventory script designed to source its data from the Netbox API. A configuration file written in YAML is used to describe the desired shape of the inventory. It can be used along with ansible when running a playbook, for example :
+Yaani is an Ansible dynamic inventory script designed to source its data from the Netbox API. A configuration file written in YAML is used to describe the desired shape of the inventory. It can be used along with Ansible when running a playbook, for example :
 ```
-ansible-playbook -i yaani.py my-playbook.yml
+Ansible-playbook -i yaani.py my-playbook.yml
 ```
 
 It can also be used on a standalone basis, calling its cli options manually.
@@ -52,7 +52,7 @@ Everything is ready, let'go !
 
 #### Case 1
 
-__Synopsis__: I want to add all the devices in my netbox to my ansible inventory.
+__Synopsis__: I want to add all the devices in my netbox to my Ansible inventory.
 
 Let's build the configuration file !
 It takes a root key, 'netbox', and inside it, an 'api' key. Both theses keys are mandatory.
@@ -63,7 +63,7 @@ netbox:
 ```
 The 'url' key is mandatory as well.
 
-*__Tips__: Yaani uses the pynetbox projet to interact with netbox API (see project homepage at https://github.com/digitalocean/pynetbox). The whole content of the 'api' section in the configuration file is directly passed to pynetbox Api class consructor. Hence, it is good to note that every args accepted by pynetbox API class constructor is accepted by yaani (see https://pynetbox.readthedocs.io/en/latest/).*
+*__Tips__: Yaani uses the Pynetbox projet to interact with netbox API (see project homepage at https://github.com/digitalocean/pynetbox). The whole content of the 'api' section in the configuration file is directly passed to Pynetbox Api class consructor. Hence, it is good to note that every args accepted by Pynetbox API class constructor is accepted by yaani (see https://pynetbox.readthedocs.io/en/latest/).*
 
 That's it. We configured the 'api' section. And that's enough. No host vars are loaded, the inventory is made of two groups, 'devices' and 'all', including respectively, all the devices, and all the hosts loaded by the inventory. In this case, the hold the same content.
 
@@ -73,7 +73,7 @@ That's it. We configured the 'api' section. And that's enough. No host vars are 
 
 __Synopsis__: Actually, I need a little more information in my inventory. The devices must have their primary ip set in a host variable called "ip". In case they have no such IP, just set "ip" to null.
 
-Previously, we saw we have to set the url connection information.
+Previously, we saw we have to set the API connection information.
 ```yaml
 netbox:
   api:
@@ -92,23 +92,25 @@ netbox:
           - ip: .primary_ip.address
 ```
 Ok, let's take a look. At first glance, we can see some nested dicts (dcim, devices, host_vars).
-First, consider 'dcim' and 'devices'. Yaani uses the pynetbox project to handle interactions with netbox API. To determine which API endpoints must be targetted, it uses theses keys ('dcim' and 'devices'):
+First, consider 'dcim' and 'devices'. Yaani uses the Pynetbox project to handle interactions with netbox API. To determine which API endpoints must be targetted, it uses theses keys ('dcim' and 'devices'):
  - 'dcim' stands for the netbox application
  - 'devices' stands for the type of element.
 
 In the end, this will lead to a call to : ```http(s)?://url.to.my.netbox.com/api/dcim/devices/```
 
 *__Tips__: We can generalize this as every http(s)?://url.to.my.netbox.com/api/APP/OBJECT/ we want:
- - virtualization/virtual-machines/
- - dcim/racks
- - whatever/wewant
-The only rule to respect is: *"The app name (dcim, virtualization, etc.) holds one key per object type we want (virtual-machines, devices, etc.)".*
-Obviously, it must match netbox structure. For example: virtualization/devices/ will not be valid and will raise an error from pynetbox.*
-
+ - ```virtualization```/```virtual-machines```
+ - ```dcim```/```racks```
+ - ```whatever```/```wewant```
+The only rule to respect is:
+*"The app name (dcim, virtualization, etc.) holds one key per object type we want (virtual-machines, devices, etc.)".*
+Obviously, it must match netbox structure.
+For example: ```virtualization/devices/``` will not be valid and will raise an error from Pynetbox.
+*
 
 Secondly, 'host_vars' is the section used to describe the host vars we want to create. It is an array as the order of variable declarations may be meaningful.
 Each item is a one-key dict:
- - The key is the name of the variable we want to make available in ansible host vars.
+ - The key is the name of the variable we want to make available in Ansible host vars.
  - The value is a jq query (project homepage https://stedolan.github.io/jq/) used to select the information we want in the JSON object returned by netbox API.
 
 That's it, your inventory includes every devices you have in netbox, with their primary ip, should there be some.
@@ -133,6 +135,7 @@ netbox:
 ```
 
 We then add the group_by feature. It is added on the same level as host_vars and is a list. We specify which variables should be used to group elements using jq queries on the output of netbox API (we shall see a little further how to take other variables into account).
+
 Here, we use:
  - '.device_role.name': jq will resolve this to the device role name
  - '.tags': jq will resolve this a the list of tags of the device. Since it is a list, every value in it will be used to create a new group and to add the current device in it.
@@ -144,9 +147,9 @@ __Example__:
 
 #### Case 4
 
-__Synopsis__: Yeah that's cool. But I would like to import racks also, with their site as hostvars and group them by tags. But some of the tags might overlap with devices tags...
+__Synopsis__: Yeah that's cool. But I would like to import racks also, with their site as hostvars and group them by tags. But some of the tags might overlap with devices tags... And also, I appears that Ansible does not like IP with SNM as CIDR notation..
 
-No problem. First, let's add the racks.
+No problem. Let's add the racks and a few fixes.
 ```yaml
 netbox:
   api:
@@ -161,7 +164,7 @@ netbox:
           - site: .site.name
       devices:
         host_vars:
-          - ip: .primary_ip.address
+          - ip: .primary_ip.address // "" | sub("/[0-9]+"; "")
         group_by:
           - .device_role.name
           - .tags
@@ -173,6 +176,10 @@ Please pay attention to the "group_prefix" statement. It is a string that will b
  - Racks would be inserted in the group 'racks_hosting'
 
 *__Tips__: Keep in mind that a group name is unique. Grouping elements using values that might overlap will lead to having several kinds of elements in one group. To avoir this, you can use 'group_prefix'*
+
+You may have noticed the 'host_vars' of devices has been modified. The jq query now replace a given regex in the IP by nothing. "/[0-9]+" matches the CIDR SNM and remove it. The '// ""' is a fallback value in case .primary_ip is null before applying the sub function. For further information, see the jq project homepage https://stedolan.github.io/jq/.
+
+Now Ansible shall be ok.
 
 #### Case 5
 
@@ -199,7 +206,7 @@ netbox:
           - site: .site.name
       devices:
         host_vars:
-          - ip: .primary_ip.address
+          - ip: .primary_ip.address // "" | sub("/[0-9]+"; "")
         group_by:
           - .device_role.name
           - .tags
@@ -256,8 +263,88 @@ netbox:
           - site: .site.name
       devices:
         host_vars:
-          - ip: .primary_ip.address
+          - ip: .primary_ip.address // "" | sub("/[0-9]+"; "")
         group_by:
           - .device_role.name
           - .tags
 ```
+
+#### Case 6
+
+__Synopsis__: I have a looot of devices in netbox. What if I am only interested by some of them, say those with role_id set to 4, and want to reduce execution time ?
+
+It's ok, you can add the 'filters' dict which arguments are directly given to Pynetbox at the time it gets elements from Netbox.
+```yaml
+netbox:
+  api:
+    url: "http(s)?://url.to.my.netbox.com"
+  import:
+    dcim:
+      racks:
+        group_prefix: "racks_"
+        group_by:
+          - .tags
+          - b#.site
+        host_vars:
+          - site: .site.name
+      devices:
+        filters:
+          role_id: 4
+        host_vars:
+          - ip: .primary_ip.address // "" | sub("/[0-9]+"; "")
+        group_by:
+          - .device_role.name
+          - .tags
+```
+You can add more keys to the filters dict, but keep in mind that it is quite equivalent to adding extra conditions at the end of the API URL when using a tool like cURL. The arguments must be accepted in Netbox API docs. For a complete view of what parameters can be passed to Pynetbox, check the Netbox API documentation.
+
+#### Case 7
+
+__Synopsis__: What if I want to link netbox elements together in the same way a database join operation works ? For example, what if I want every device to have all of its interfaces in a dict indexed by interface name, and all IPs of each interface in a dict included in the interface ?
+
+Ok, we get into more complex stuffs. We have to cover 2 notions: the sub-import feature and the sub-import namespace.
+
+First, let's talk about the sub-import feature.
+Here is the configuration file to achieve what is needed.
+
+```yaml
+netbox:
+  api:
+    url: "http(s)?://url.to.my.netbox.com"
+  import:
+    dcim:
+      racks:
+        group_prefix: "racks_"
+        group_by:
+          - .tags
+          - b#.site
+        host_vars:
+          - site: .site.name
+      devices:
+        filters:
+          role_id: 4
+        host_vars:
+          - ip: .primary_ip.address // "" | sub("/[0-9]+"; "")
+        group_by:
+          - .device_role.name
+          - .tags
+        sub_import:
+          - stack: interfaces.ip_addresses
+            vars:
+              - interfaces:
+                  application: dcim
+                  type: interfaces
+                  index: name
+                  filter:
+                    device_id: .id
+              - ip_addresses:
+                  application: ipam
+                  type: ip-addresses
+                  index: address
+                  filter:
+                    interface_id: .id
+```
+
+FIXME
+
+
