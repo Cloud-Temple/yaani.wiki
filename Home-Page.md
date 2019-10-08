@@ -95,8 +95,8 @@ First, 'Dcim' and 'devices'. Yaani uses the pynetbox project to handle interacti
  - virtualization/virtual-machines/
  - dcim/racks
  - whatever/wewant
-The only rule to respect is: "The app name (dcim, virtualization, holds the object types we want as keys (virtual-machines, devices, etc.)"
-*
+The only rule to respect is: "The app name (dcim, virtualization, holds the object types we want as keys (virtual-machines, devices, etc.)"*
+
 
 Secondly, 'host_vars' is the section used to describe the host vars we want to create. It is an array as the order of variable declarations may be meaningful.
 Each item is a one-key dict:
