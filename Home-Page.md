@@ -52,23 +52,26 @@ Everything is ready, let'go !
 
 #### Case 1
 
-Synopsis: I want to add all the devices in my netbox to my ansible inventory.
-The configuration file takes a root key, 'netbox', and inside it, an 'api' key. Both theses keys are mandatory.
+__Synopsis__: I want to add all the devices in my netbox to my ansible inventory.
+
+Let's build the configuration file !
+It takes a root key, 'netbox', and inside it, an 'api' key. Both theses keys are mandatory.
 ```yaml
 netbox:
   api:
     url: "http(s)?://url.to.my.netbox.com"
 ```
-The 'url' key is mandatory.
+The 'url' key is mandatory as well.
 
-*Tips: Yaani uses the pynetbox projet to interact with netbox API (see project homepage at https://github.com/digitalocean/pynetbox). The whole content of the 'api' section in the configuration file is directly passed to pynetbox (Api class). Hence, it is good to note that every args accepted by pynetbox API class constructor, is accepted by yaani (see https://pynetbox.readthedocs.io/en/latest/).*
+*__Tips__: Yaani uses the pynetbox projet to interact with netbox API (see project homepage at https://github.com/digitalocean/pynetbox). The whole content of the 'api' section in the configuration file is directly passed to pynetbox Api class consructor. Hence, it is good to note that every args accepted by pynetbox API class constructor is accepted by yaani (see https://pynetbox.readthedocs.io/en/latest/).*
 
-That's it. No host vars are loaded, the inventory is made of two groups, 'devices' and 'all', including respectively, all the devices, and all the hosts loaded by the inventory. In this case, the hold the same content.
-The default behaviour is to fetch all devices.
+That's it. We configured the 'api' section. And that's enough. No host vars are loaded, the inventory is made of two groups, 'devices' and 'all', including respectively, all the devices, and all the hosts loaded by the inventory. In this case, the hold the same content.
+
+*__Tips__: The default behaviour is to fetch all devices.*
 
 #### Case 2
 
-Synopsis: Actually, I need a little more information in my inventory. The devices must have their primary ip set in a host variable called "ip". In case they have no such IP, just set "ip" to null.
+__Synopsis__: Actually, I need a little more information in my inventory. The devices must have their primary ip set in a host variable called "ip". In case they have no such IP, just set "ip" to null.
 
 Previously, we saw we have to set the url connection information.
 ```yaml
@@ -76,7 +79,7 @@ netbox:
   api:
     url: "http(s)?://url.to.my.netbox.com"
 ```
-Now, let's add the 'import' section which allows a user to describe what must be imported in the inventory.
+Now, let's add the 'import' section which allows a user to describe what must be imported from netbox.
 We get this final configuration file.
 ```yaml
 netbox:
@@ -88,22 +91,29 @@ netbox:
         host_vars:
           - ip: .primary_ip.address
 ```
-Ok, let's take a look. We can see some nested dicts (dcim, devices, host_vars). 
-First, 'Dcim' and 'devices'. Yaani uses the pynetbox project to handle interactions with netbox API. It determines which API endpoints to target with a hint on the netbox application ("dcim") and the type of elements ("devices"). In the end, this will lead to a call to : ```http(s)?://url.to.my.netbox.com/api/dcim/devices/```
+Ok, let's take a look. At first glance, we can see some nested dicts (dcim, devices, host_vars).
+First, consider 'dcim' and 'devices'. Yaani uses the pynetbox project to handle interactions with netbox API. To determine which API endpoints must be targetted, it uses theses keys ('dcim' and 'devices'):
+ - 'dcim' stands for the netbox application
+ - 'devices' stands for the type of element.
 
-*Tips: We can generalize this as every http(s)?://url.to.my.netbox.com/api/APP/OBJECT/ we want:
+In the end, this will lead to a call to : ```http(s)?://url.to.my.netbox.com/api/dcim/devices/```
+
+*__Tips__: We can generalize this as every http(s)?://url.to.my.netbox.com/api/APP/OBJECT/ we want:
  - virtualization/virtual-machines/
  - dcim/racks
  - whatever/wewant
-The only rule to respect is: "The app name (dcim, virtualization, holds the object types we want as keys (virtual-machines, devices, etc.)"*
+The only rule to respect is: *"The app name (dcim, virtualization, etc.) holds one key per object type we want (virtual-machines, devices, etc.)".*
+Obviously, it must match netbox structure. For example: virtualization/devices/ will not be valid and will raise an error from pynetbox.*
 
 
 Secondly, 'host_vars' is the section used to describe the host vars we want to create. It is an array as the order of variable declarations may be meaningful.
 Each item is a one-key dict:
- - The key is the name of the variable we want to get in ansible host vars.
+ - The key is the name of the variable we want to make available in ansible host vars.
  - The value is a jq query (project homepage https://stedolan.github.io/jq/) used to select the information we want in the JSON object returned by netbox API.
 
 That's it, your inventory includes every devices you have in netbox, with their primary ip, should there be some.
+
+#### Case 3
 
 
 
