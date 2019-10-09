@@ -25,7 +25,7 @@ optional arguments:
 
 ### Installation
 
-In order to install yaani, you can clone the repository:
+In order to install Yaani, you can clone the repository:
 ```
 git clone https://github.com/Cloud-Temple/yaani.git
 ```
@@ -44,7 +44,7 @@ All the requirements are provided in the requirements.txt file in a pip freeze f
 
 ### First step
 
-When running yaani, a configuration file is needed. It is written in YAML format and will be loaded from the path in the environment variable YAANI_CONFIG_FILE. In case the variable is not set, it will be loaded from the default file netbox.yml in the current directory.
+When running Yaani, a configuration file is needed. It is written in YAML format and will be loaded from the path in the environment variable YAANI_CONFIG_FILE. In case the variable is not set, it will be loaded from the default file netbox.yml in the current directory.
 
 Everything is ready, let'go !
 
@@ -55,17 +55,17 @@ Everything is ready, let'go !
 __Synopsis__: I want to add all the devices in my netbox to my Ansible inventory.
 
 Let's build the configuration file !
-It takes a root key, 'netbox', and inside it, an 'api' key. Both theses keys are mandatory.
+It takes a root key, "netbox", and inside it, an "api" key. Both theses keys are mandatory.
 ```yaml
 netbox:
   api:
     url: "http(s)?://url.to.my.netbox.com"
 ```
-The 'url' key is mandatory as well.
+The "url" key is mandatory as well.
 
-*__Tips__: Yaani uses the Pynetbox projet to interact with netbox API (see project homepage at https://github.com/digitalocean/pynetbox). The whole content of the 'api' section in the configuration file is directly passed to Pynetbox Api class consructor. Hence, it is good to note that every args accepted by Pynetbox API class constructor is accepted by yaani (see https://pynetbox.readthedocs.io/en/latest/).*
+*__Tips__: Yaani uses the Pynetbox projet to interact with netbox API (see project homepage at https://github.com/digitalocean/pynetbox). The whole content of the "api" section in the configuration file is directly passed to Pynetbox Api class consructor. Hence, it is good to note that every args accepted by Pynetbox API class constructor is accepted by Yaani (see https://pynetbox.readthedocs.io/en/latest/).*
 
-That's it. We configured the 'api' section. And that's enough. No host vars are loaded, the inventory is made of two groups, 'devices' and 'all', including respectively, all the devices, and all the hosts loaded by the inventory. In this case, the hold the same content.
+That's it. We configured the "api" section. And that's enough. No host vars are loaded, the inventory is made of two groups, "devices" and "all", including respectively, all the devices, and all the hosts loaded by the inventory. In this case, the hold the same content.
 
 *__Tips__: The default behaviour is to fetch all devices.*
 
@@ -79,7 +79,7 @@ netbox:
   api:
     url: "http(s)?://url.to.my.netbox.com"
 ```
-Now, let's add the 'import' section which allows a user to describe what must be imported from netbox.
+Now, let's add the "import" section which allows a user to describe what must be imported from netbox.
 We get this final configuration file.
 ```yaml
 netbox:
@@ -92,9 +92,9 @@ netbox:
           - ip: .primary_ip.address
 ```
 Ok, let's take a look. At first glance, we can see some nested dicts (dcim, devices, host_vars).
-First, consider 'dcim' and 'devices'. Yaani uses the Pynetbox project to handle interactions with netbox API. To determine which API endpoints must be targetted, it uses theses keys ('dcim' and 'devices'):
- - 'dcim' stands for the netbox application
- - 'devices' stands for the type of element.
+First, consider "dcim" and "devices". Yaani uses the Pynetbox project to handle interactions with netbox API. To determine which API endpoints must be targetted, it uses theses keys ("dcim" and "devices"):
+ - "dcim" stands for the netbox application
+ - "devices" stands for the type of element.
 
 In the end, this will lead to a call to : ```http(s)?://url.to.my.netbox.com/api/dcim/devices/```
 
@@ -108,7 +108,7 @@ Obviously, it must match netbox structure.
 For example: ```virtualization/devices/``` will not be valid and will raise an error from Pynetbox.
 *
 
-Secondly, 'host_vars' is the section used to describe the host vars we want to create. It is an array as the order of variable declarations may be meaningful.
+Secondly, "host_vars" is the section used to describe the host vars we want to create. It is an array as the order of variable declarations may be meaningful.
 Each item is a one-key dict:
  - The key is the name of the variable we want to make available in Ansible host vars.
  - The value is a jq query (project homepage https://stedolan.github.io/jq/) used to select the information we want in the JSON object returned by netbox API.
@@ -119,7 +119,7 @@ That's it, your inventory includes every devices you have in netbox, with their 
 
 __Synopsis__: I would like to have my devices grouped. Indeed, I want a group per tag and per device role, including the proper devices.
 
-Ok, let's introduce the 'group_by' feature. Starting from the previous example, we have the following configuration.
+Ok, let's introduce the "group_by" feature. Starting from the previous example, we have the following configuration.
 ```yaml
 netbox:
   api:
@@ -143,7 +143,7 @@ Here, we use:
 __Example__:
 *A device which role name is "backbone" and tags are ["tor", "hosting"], will be available in groups backone, tor and hosting.*
 
-*__Attention__: Keep in mind, that whatever you do, an element is always stored by default in two groups: the 'all' group, and the group corresponding to its type (devices, prefixes, etc.)*
+*__Attention__: Keep in mind, that whatever you do, an element is always stored by default in two groups: the "all" group, and the group corresponding to its type (devices, prefixes, etc.)*
 
 #### Case 4
 
@@ -170,14 +170,14 @@ netbox:
           - .tags
 ```
 
-This allows us to have racks loaded with their site name in the host var 'site'. Moreover, they are grouped by tags.
-Please pay attention to the "group_prefix" statement. It is a string that will be added in front of every group created to hold racks. So if the tag, say 'hosting', was common to both devices and racks, they would not be mixed together in the same group:
- - Devices would be inserted in the group 'hosting'
- - Racks would be inserted in the group 'racks_hosting'
+This allows us to have racks loaded with their site name in the host var "site". Moreover, they are grouped by tags.
+Please pay attention to the "group_prefix" statement. It is a string that will be added in front of every group created to hold racks. So if the tag, say "hosting", was common to both devices and racks, they would not be mixed together in the same group:
+ - Devices would be inserted in the group "hosting"
+ - Racks would be inserted in the group "racks_hosting"
 
-*__Tips__: Keep in mind that a group name is unique. Grouping elements using values that might overlap will lead to having several kinds of elements in one group. To avoir this, you can use 'group_prefix'*
+*__Tips__: Keep in mind that a group name is unique. Grouping elements using values that might overlap will lead to having several kinds of elements in one group. To avoir this, you can use "group_prefix"*
 
-You may have noticed the 'host_vars' of devices has been modified. The jq query now replace a given regex in the IP by nothing. "/[0-9]+" matches the CIDR SNM and remove it. The '// ""' is a fallback value in case .primary_ip is null before applying the sub function. For further information, see the jq project homepage https://stedolan.github.io/jq/.
+You may have noticed the "host_vars" of devices has been modified. The jq query now replace a given regex in the IP by nothing. "/[0-9]+" matches the CIDR SNM and remove it. The '// ""' is a fallback value in case .primary_ip is null before applying the sub function. For further information, see the jq project homepage https://stedolan.github.io/jq/.
 
 Now Ansible shall be ok.
 
@@ -187,7 +187,7 @@ __Synopsis__: Okay. What if I want to group elements according to a variable I c
 
 Ok, now we introduce the notion of namespace. There are three of them in Yaani. But for now, we only have seen two of them :
  - import namespace: What netbox API returned
- - build namespace: The variables you described in the 'host_vars' section.
+ - build namespace: The variables you described in the "host_vars" section.
 
 When you use a jq query, you can specify in which namespace you want you query to be resolved.
 
@@ -245,7 +245,7 @@ or
         host_vars:
           - site: .site.name
 ```
-*(Since the 'site' variable is declared in 'host_vars')*
+*(Since the "site" variable is declared in "host_vars")*
 
 Finally, we have the following configuration:
 ```yaml
@@ -273,7 +273,7 @@ netbox:
 
 __Synopsis__: I have a looot of devices in netbox. What if I am only interested by some of them, say those with role_id set to 4, and want to reduce execution time ?
 
-It's ok, you can add the 'filters' dict which arguments are directly given to Pynetbox at the time it gets elements from Netbox.
+It's ok, you can add the "filters" dict which arguments are directly given to Pynetbox at the time it gets elements from Netbox.
 ```yaml
 netbox:
   api:
@@ -302,9 +302,9 @@ You can add more keys to the filters dict, but keep in mind that it is quite equ
 
 __Synopsis__: What if I want to link netbox elements together in the same way a database join operation works ? For example, what if I want every device to have all of its interfaces in a dict indexed by interface name, and all IPs of each interface in a dict included in the interface ?
 
-Ok, we get into more complex stuffs. We have to cover 2 notions: the sub-import feature and the sub-import namespace.
+Ok, we get into more complex stuffs. It is possible, but it is not easy to explain in simple terms.
 
-First, let's talk about the sub-import feature.
+All of this can be achieved with the sub-import feature and its namespace.
 Here is the configuration file to achieve what is needed.
 
 ```yaml
@@ -325,6 +325,7 @@ netbox:
           role_id: 4
         host_vars:
           - ip: .primary_ip.address // "" | sub("/[0-9]+"; "")
+          - interfaces: s#.interfaces
         group_by:
           - .device_role.name
           - .tags
@@ -336,15 +337,80 @@ netbox:
                   type: interfaces
                   index: name
                   filter:
-                    device_id: .id
+                    device_id: .id # Here, .id refers to .id in the import statement
               - ip_addresses:
                   application: ipam
                   type: ip-addresses
                   index: address
                   filter:
-                    interface_id: .id
+                    interface_id: .id # Here, .id refers to .id in the parent "interface"
 ```
 
-FIXME
+The sub-import feature allows one to describe a nested dict structure and to fetch every element of the structure from Netbox, joining elements together by selecting the proper variables.
 
+In the configuration, it is an array on the same level as "group_by" and "host_vars". Every item is built the same way and consists of two keys:
+ - "vars" which includes definition of several variables
+ - "stack" which represents the desired model of nested dicts
+
+Each variable present in the "stack" string (separated by dots) is resolved according to its definition in the "vars" dict. The definition includes:
+ - The application and type to get to deduce the Netbox API endpoint to target
+ - The key to use as an index in the dict that will hold the fetched elements
+ - A filter dict used to join the elements together selecting the proper variables
+
+In this case, we see two variables "interfaces" and "ip_addresses". Both these variables have a parent, "interfaces" has the import statement as its parent and "ip_addresses" has "interfaces" as its parent.
+
+Yaani resolves a variable by retrieving the corresponding elements in Netbox (dcim/interfaces, dcim/ip-addresses, etc.) and filtering according to what is in "filter".
+In "filter", the key "device_id" is passed to Pynetbox along with the value of the jq query resolved in the parent. Once the elements has been fetched, it is added in the sub-import namespace (accessible via s#) in the key named after the variable.
+Then it goes to the next variable to resolve ("ip_addresses"), and store the result in each interface in the key "ip_addresses"
+
+For example, the above sub-import configuration will lead to have the following kind of sub-import namespace:
+```yaml
+{
+  "interfaces": {
+    "en0": {
+      "name": "en0",
+      "whatever-key": "whatever-value",
+      "ip_addresses": {
+        "10.0.0.0/24": {
+          "address": "10.0.0.0/24",
+          "whatever": "whatever"
+        },
+        "10.0.0.1/24": {
+          "address": "10.0.0.1/24",
+          "whatever": "whatever"
+        }
+      }
+    },
+    "en1": {
+      "name": "en1",
+      "whatever-key": "whatever-value",
+      "ip_addresses": {
+        "10.1.0.0/24": {
+          "address": "10.1.0.0/24",
+          "whatever": "whatever"
+        },
+        "10.2.0.1/24": {
+          "address": "10.2.0.1/24",
+          "whatever": "whatever"
+        }
+      }
+    }
+  }
+}
+```
+
+Please note that the execution order when Yaani treats an element is :
+ 1 - Execute sub-import
+ 2 - Execute host-vars loading
+ 3 - Execute group-by
+
+Once the sub-import statements have been resolved, they are available in the sub-import namespace and can be loaded at hostvars resolution.
+
+```yaml
+...
+host_vars:
+  - ip: .primary_ip.address // "" | sub("/[0-9]+"; "")
+  - interfaces: s#.interfaces
+...
+```
 
