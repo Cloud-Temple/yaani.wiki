@@ -273,7 +273,7 @@ netbox:
 
 __Synopsis__: I have a looot of devices in netbox. What if I am only interested by some of them, say those with role_id set to 4, and want to reduce execution time ?
 
-It's ok, you can add the "filters" dict which arguments are directly given to Pynetbox at the time it gets elements from Netbox.
+It's ok, you can add the "filters" array wich holds dicts which arguments are directly given to Pynetbox at the time it gets elements from Netbox.
 ```yaml
 netbox:
   api:
@@ -289,14 +289,27 @@ netbox:
           - site: .site.name
       devices:
         filters:
-          role_id: 4
+          - role_id: 4
         host_vars:
           - ip: .primary_ip.address // "" | sub("/[0-9]+"; "")
         group_by:
           - .device_role.name
           - .tags
 ```
-You can add more keys to the filters dict, but keep in mind that it is quite equivalent to adding extra conditions at the end of the API URL when using a tool like cURL. The arguments must be accepted in Netbox API docs. For a complete view of what parameters can be passed to Pynetbox, check the Netbox API documentation.
+You can add more keys to the filters item dicts, but keep in mind that it is quite equivalent to adding extra conditions at the end of the API URL when using a tool like cURL. The arguments must be accepted in Netbox API docs. For a complete view of what parameters can be passed to Pynetbox, check the Netbox API documentation.
+
+For each dict in "filters" array, a request to Netbox API is performed.
+
+For example:
+```yaml
+filters:
+ - role_id: 4
+   site_id: 1
+ - role_id: 4
+   site_id: 2
+```
+
+A first call to netbox shall be performed and return devices with site_id set to 1 and role_id set to 4. The second call returns devices with site_id set to 2 and role_id set to 4.
 
 #### Case 7
 
@@ -322,7 +335,7 @@ netbox:
           - site: .site.name
       devices:
         filters:
-          role_id: 4
+          - role_id: 4
         host_vars:
           - ip: .primary_ip.address // "" | sub("/[0-9]+"; "")
           - interfaces: s#.interfaces
