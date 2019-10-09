@@ -98,15 +98,15 @@ First, consider "dcim" and "devices". Yaani uses the Pynetbox project to handle 
 
 In the end, this will lead to a call to : ```http(s)?://url.to.my.netbox.com/api/dcim/devices/```
 
-*__Tips__: We can generalize this as every http(s)?://url.to.my.netbox.com/api/APP/OBJECT/ we want:
+We can generalize this as every http(s)?://url.to.my.netbox.com/api/APP/OBJECT/ we want:
  - ```virtualization```/```virtual-machines```
  - ```dcim```/```racks```
  - ```whatever```/```wewant```
 The only rule to respect is:
-*"The app name (dcim, virtualization, etc.) holds one key per object type we want (virtual-machines, devices, etc.)".*
+"The app name (dcim, virtualization, etc.) holds one key per object type we want (virtual-machines, devices, etc.)".
 Obviously, it must match netbox structure.
 For example: ```virtualization/devices/``` will not be valid and will raise an error from Pynetbox.
-*
+
 
 Secondly, "host_vars" is the section used to describe the host vars we want to create. It is an array as the order of variable declarations may be meaningful.
 Each item is a one-key dict:
