@@ -38,6 +38,12 @@ make install
 In case make is not installed, simply run:
 ```pip3 install -r requirements.txt```
 
+
+You can also install it via pip:
+```
+pip install yaani
+```
+
 ### Requirements
 
 All the requirements are provided in the requirements.txt file in a pip freeze fashion.
@@ -47,6 +53,18 @@ All the requirements are provided in the requirements.txt file in a pip freeze f
 When running Yaani, a configuration file is needed. It is written in YAML format and will be loaded from the path in the environment variable YAANI_CONFIG_FILE. In case the variable is not set, it will be loaded from the default file netbox.yml in the current directory.
 
 Everything is ready, let'go !
+
+Depending on how you installed Yaani, there are basically two options:
+ - You installed it by cloning it and installed the dependencies. You can point towards yaani.py when using ansible.
+ - You installed it via pip. You can point towards yaani.py in the package dir or, simpler, add use a custom script that uses Yaani as a lib.
+```python
+#!/usr/bin/env python3
+from yaani import yaani
+import sys
+
+if __name__ == '__main__':
+    yaani.cli(sys.argv)
+```
 
 ### Different cases
 
