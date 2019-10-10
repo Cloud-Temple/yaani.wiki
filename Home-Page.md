@@ -427,3 +427,57 @@ host_vars:
 ...
 ```
 
+#### Case 8
+
+__Synopsis__: I would like to apply some python code of mine on the inventory before it is dumped in JSON. Is this possible ?
+
+To achieve this, you can use the "render" section in the configuration file which is on the same level as "import".
+```yaml
+render:
+  - module: custom
+    name: custom_func1
+```
+
+If a "render" section is configured, Yaani will try to load user python modules from the dir specified in YAANI_MODULES_PATH environment variable. If the variable is not set, Yaani will try to find the modules/ dir in the current working directory.
+
+The "render" section is an array of dict. They have two keys:
+ - "module" which is the custom script file in which the user function must be loaded
+ - "name" which specifies the function that must be applied to the inventory
+
+For example, let's say the user has the python script file called "custom.py" in the modules/ in the current dir.
+
+```shell
+.
+└── modules
+    └── custom.py
+
+```
+
+The file includes the following script
+```python
+def func1(inv):
+  inv["custom_group"] = ["host_a", "host_b"]
+  return inv
+
+def func2(inv):
+  for h in inv["custom_group"]:
+    # do something
+    pass
+  return inv
+```
+
+The user wants to have them applied in the following order:
+  1 - func1
+  2 - func2
+
+Given the following configuration, Yaani will load the user module and apply func1 on the inventory, given as an argument, and will give the result to func2 as an argument.
+
+```yaml
+render:
+  - module: custom
+    name: func1
+  - module: custom
+    name: func2
+```
+
+*__Tips__: A user function must take one argument which is the inventory*
