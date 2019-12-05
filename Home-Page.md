@@ -87,6 +87,10 @@ That's it. We configured the "api" section. And that's enough. No host vars are 
 
 *__Tips__: The default behaviour is to fetch all devices.*
 
+Since v1.1, the 'api' section in the configuration file is not mandatory anymore. If it is not included in the configuration file, Yaani will try to load API url and token from the environment variables : YAANI_NETBOX_URL and YAANI_NETBOX_TOKEN.
+Please note that this only allows to pass URL and TOKEN arguments, the other API connection options are not available with this method.
+In case, the 'api' section is absent from the configuration file and the YAANI_NETBOX_URL environment variable is not set, the script will exit with a specific error code.
+
 #### Case 2
 
 __Synopsis__: Actually, I need a little more information in my inventory. The devices must have their primary ip set in a host variable called "ip". In case they have no such IP, just set "ip" to null.
@@ -499,3 +503,83 @@ render:
 ```
 
 *__Tips__: A user function must take one argument which is the inventory*
+
+## Error codes
+
+Here are the different errors you may encounter while using Yaani.
+
+```
+    BAD_PYNETBOX_API_ARGS = {
+        "msg": "The arguments given for Netbox API connection are incorrect",
+        "code": 1
+    }
+    CANNOT_OPEN_CONFIG_FILE = {
+        "msg": "Cannot open configuration file.\n{}",
+        "code": 2
+    }
+    CANNOT_PARSE_CONFIG_FILE = {
+        "msg": "Unable to parse configuration file: \n{}",
+        "code": 3
+    }
+    BAD_CONFIG_FILE_STRUCTURE = {
+        "msg": "The configuration file is wrongly structured: \n{}",
+        "code": 4
+    }
+    CANNOT_COMPUTE_GEN_ID = {
+        "msg": (
+            "The id key is not present in an unnamed host. "
+            "Generic identifier cannot be computed \n"
+        ),
+        "code": 5
+    }
+    BAD_API_ENDPOINT = {
+        "msg": "The netbox api endpoint {}/{}/ could not be found.",
+        "code": 6
+    }
+    CUSTOM_MODULE_NOT_IMPORTED = {
+        "msg": "The custom module {} could not be imported.",
+        "code": 7
+    }
+    CUSTOM_MODULE_NOT_FOUND = {
+        "msg": "The custom module {} could not be found: \n{}",
+        "code": 8
+    }
+    CUSTOM_FUNC_NOT_FOUND = {
+        "msg": (
+            "The custom function {} could not be found in the custom "
+            "module {}"
+        ),
+        "code": 9
+    }
+    CUSTOM_ARGS = {
+        "msg": "Could not parse custom module and function names",
+        "code": 10
+    }
+    JQ_PROCESSING = {
+        "msg": "An error occured with the following jq query: {}\n{}",
+        "code": 11
+    }
+    CUSTOM_EXECUTION_FAILED = {
+        "msg": "An error occured during custom function {} execution: \n{}",
+        "code": 12
+    }
+    BAD_SI_KEY = {
+        "msg": (
+            "Bad key '{}' in sub-import section. Variable not defined in "
+            "sub_import['vars'] section."
+        ),
+        "code": 13
+    }
+    NON_UNIQUE_SI_VALUE = {
+        "msg": (
+            "The key '{}', specified as an sub-import index key, leads to a "
+            "non unique value. Each key of the resulting dict must be "
+            "unique. Try using a different variable name as index."
+        ),
+        "code": 14
+    }
+    NO_API_CONFIGURATION = {
+        "msg": "The Netbox API configuration is missing",
+        "code": 15
+    }
+```
