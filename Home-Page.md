@@ -39,11 +39,6 @@ In case make is not installed, simply run:
 ```pip3 install -r requirements.txt```
 
 
-You can also install it via pip:
-```
-pip install yaani
-```
-
 ### Requirements
 
 All the requirements are provided in the requirements.txt file in a pip freeze fashion.
