@@ -21,6 +21,14 @@ optional arguments:
                         syntax.
 ```
 
+## Environment variables
+
+Yaani uses up to 4 environment variables:
+ - YAANI_CONFIG_FILE: This variable is used to indicate to Yaani where is the configuration file you want to use. If not set, the default behaviour is to try to open netbox.yml in the current folder.
+ - YAANI_MODULES_PATH: This variable indicates Yaani where are the custom python modules you may want to use when using the rendering feature (see case 8 above).
+ - YAANI_NETBOX_URL: This variable is used when you do not define the API connection configuration in the configuration file. Yaani will try to check this variable as well as the next one to determine how to connect to Netbox API.
+ - YAANI_NETBOX_TOKEN: like the previous variable, this one is used to determine which Netbox token must be used if the 'api' section is not defined in the configuration file.
+
 ## Getting started
 
 ### Installation
@@ -680,10 +688,3 @@ NO_API_CONFIGURATION = {
 
 As it is possible to omit the 'api' configuration section in the configuration file in order to fall back to environment variables, a user forgetting to set his environment variables shall lead to an essential configuration section missing. This error is raised in such a case.
 
-## Environment variables
-
-Yaani uses up to 4 environment variables:
- - YAANI_CONFIG_FILE: This variable is used to indicate to Yaani where is the configuration file you want to use. If not set, the default behaviour is to try to open netbox.yml in the current folder.
- - YAANI_MODULES_PATH: This variable indicates Yaani where are the custom python modules you may want to use when using the rendering feature (see case 8 above).
- - YAANI_NETBOX_URL: This variable is used when you do not define the API connection configuration in the configuration file. Yaani will try to check this variable as well as the next one to determine how to connect to Netbox API.
- - YAANI_NETBOX_TOKEN: like the previous variable, this one is used to determine which Netbox token must be used if the 'api' section is not defined in the configuration file.
