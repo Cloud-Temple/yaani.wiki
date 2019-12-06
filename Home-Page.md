@@ -508,6 +508,8 @@ Here are the different errors you may encounter while using Yaani.
         "msg": "The arguments given for Netbox API connection are incorrect",
         "code": 1
     }
+```
+```
     CANNOT_OPEN_CONFIG_FILE = {
         "msg": "Cannot open configuration file.\n{}",
         "code": 2
