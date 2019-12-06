@@ -503,83 +503,182 @@ render:
 
 Here are the different errors you may encounter while using Yaani.
 
+### Code 1
 ```
-    BAD_PYNETBOX_API_ARGS = {
-        "msg": "The arguments given for Netbox API connection are incorrect",
-        "code": 1
-    }
+BAD_PYNETBOX_API_ARGS = {
+    "msg": "The arguments given for Netbox API connection are incorrect",
+    "code": 1
+}
 ```
+This error may be encountered if a connection to the Netbox API is not possible given the user parameters.
+
+
+### Code 2
 ```
-    CANNOT_OPEN_CONFIG_FILE = {
-        "msg": "Cannot open configuration file.\n{}",
-        "code": 2
-    }
-    CANNOT_PARSE_CONFIG_FILE = {
-        "msg": "Unable to parse configuration file: \n{}",
-        "code": 3
-    }
-    BAD_CONFIG_FILE_STRUCTURE = {
-        "msg": "The configuration file is wrongly structured: \n{}",
-        "code": 4
-    }
-    CANNOT_COMPUTE_GEN_ID = {
-        "msg": (
-            "The id key is not present in an unnamed host. "
-            "Generic identifier cannot be computed \n"
-        ),
-        "code": 5
-    }
-    BAD_API_ENDPOINT = {
-        "msg": "The netbox api endpoint {}/{}/ could not be found.",
-        "code": 6
-    }
-    CUSTOM_MODULE_NOT_IMPORTED = {
-        "msg": "The custom module {} could not be imported.",
-        "code": 7
-    }
-    CUSTOM_MODULE_NOT_FOUND = {
-        "msg": "The custom module {} could not be found: \n{}",
-        "code": 8
-    }
-    CUSTOM_FUNC_NOT_FOUND = {
-        "msg": (
-            "The custom function {} could not be found in the custom "
-            "module {}"
-        ),
-        "code": 9
-    }
-    CUSTOM_ARGS = {
-        "msg": "Could not parse custom module and function names",
-        "code": 10
-    }
-    JQ_PROCESSING = {
-        "msg": "An error occured with the following jq query: {}\n{}",
-        "code": 11
-    }
-    CUSTOM_EXECUTION_FAILED = {
-        "msg": "An error occured during custom function {} execution: \n{}",
-        "code": 12
-    }
-    BAD_SI_KEY = {
-        "msg": (
-            "Bad key '{}' in sub-import section. Variable not defined in "
-            "sub_import['vars'] section."
-        ),
-        "code": 13
-    }
-    NON_UNIQUE_SI_VALUE = {
-        "msg": (
-            "The key '{}', specified as an sub-import index key, leads to a "
-            "non unique value. Each key of the resulting dict must be "
-            "unique. Try using a different variable name as index."
-        ),
-        "code": 14
-    }
-    NO_API_CONFIGURATION = {
-        "msg": "The Netbox API configuration is missing",
-        "code": 15
-    }
+CANNOT_OPEN_CONFIG_FILE = {
+    "msg": "Cannot open configuration file.\n{}",
+    "code": 2
+}
 ```
+
+If the configuration file cannot be found, the returned error code is 2.
+
+### Code 3
+
+```
+CANNOT_PARSE_CONFIG_FILE = {
+    "msg": "Unable to parse configuration file: \n{}",
+    "code": 3
+}
+```
+
+This error is raised if the configuration file is not well formatted. Basically, this is triggered by the pyYaml module.
+
+### Code 4
+
+```
+BAD_CONFIG_FILE_STRUCTURE = {
+    "msg": "The configuration file is wrongly structured: \n{}",
+    "code": 4
+}
+```
+
+The validation of the configuration file is done using Jsonschema. In case the structure of the configuration does not match the required structure, this error is returned.
+
+
+### Code 5
+
+```
+CANNOT_COMPUTE_GEN_ID = {
+    "msg": (
+        "The id key is not present in an unnamed host. "
+        "Generic identifier cannot be computed \n"
+    ),
+    "code": 5
+}
+```
+
+When Yaani handles a host from Netbox with no name, it will compute an id based on its type and its Netbox ID. If the object has no ID, it is not possible to handle it. Hence, an error code of 5 is returned by Yaani.
+
+### Code 6
+
+```
+BAD_API_ENDPOINT = {
+    "msg": "The netbox api endpoint {}/{}/ could not be found.",
+    "code": 6
+}
+```
+This error is never triggered. It will soon be removed.
+
+### Code 7
+
+```
+CUSTOM_MODULE_NOT_IMPORTED = {
+    "msg": "The custom module {} could not be imported.",
+    "code": 7
+}
+```
+
+When using the rendering feature, a user custom module must be imported. If this import is not possible, this error is raised.
+
+### Code 8
+
+```
+CUSTOM_MODULE_NOT_FOUND = {
+    "msg": "The custom module {} could not be found: \n{}",
+    "code": 8
+}
+```
+
+When using the rendering feature, a user custom module must be imported. If the specified module file cannot be found, this error is raised.
+
+### Code 9
+
+```
+CUSTOM_FUNC_NOT_FOUND = {
+    "msg": (
+        "The custom function {} could not be found in the custom "
+        "module {}"
+    ),
+    "code": 9
+}
+```
+
+The rendering feature requires a user to specify both the module path as well as a function name to apply to the inventory. If the specified function name cannot be found, this error is raised.
+
+### Code 10
+
+```
+CUSTOM_ARGS = {
+    "msg": "Could not parse custom module and function names",
+    "code": 10
+}
+```
+
+When using the render feature, one must specify both a module and a function name to apply to its inventory before it is returned by Yaani. If one of the arguments if not specified, this error is raised. This most likely never happen as the configuration validation should fail earlier.
+
+### Code 11
+
+```
+JQ_PROCESSING = {
+    "msg": "An error occured with the following jq query: {}\n{}",
+    "code": 11
+}
+```
+
+If a JQ query is not well formatted or not adapted, the JQ lib raises an error and Yaani returns the error code 11.
+To investigate this, check your JQ queries.
+
+### Code 12
+
+```
+CUSTOM_EXECUTION_FAILED = {
+    "msg": "An error occured during custom function {} execution: \n{}",
+    "code": 12
+}
+```
+
+When using the rendering feature, the user custom function execution may fail. In such case, this error is raised.
+
+### Code 13
+
+```
+BAD_SI_KEY = {
+    "msg": (
+        "Bad key '{}' in sub-import section. Variable not defined in "
+        "sub_import['vars'] section."
+    ),
+    "code": 13
+}
+```
+
+The sub-import feature allows one to declare sub-import groups. If a variable name is used in the path string but not defined locally in the sub-import vars, this error is raised.
+
+### Code 14
+
+```
+NON_UNIQUE_SI_VALUE = {
+    "msg": (
+        "The key '{}', specified as an sub-import index key, leads to a "
+        "non unique value. Each key of the resulting dict must be "
+        "unique. Try using a different variable name as index."
+    ),
+    "code": 14
+}
+```
+
+The sub-import features retrieves elements from Netbox and returns nested structures. A different level, such a structure may be a dict. In this case, some properties of the elements in the dict are used as keys, that must be unique. If the chosen property leads to duplicate values, it cannot be used for indexing, raising this error.
+
+### Code 15
+
+```
+NO_API_CONFIGURATION = {
+    "msg": "The Netbox API configuration is missing",
+    "code": 15
+}
+```
+
+As it is possible to omit the 'api' configuration section in the configuration file in order to fall back to environment variables, a user forgetting to set his environment variables shall lead to an essential configuration section missing. This error is raised in such a case.
 
 ## Environment variables
 
