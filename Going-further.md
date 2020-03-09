@@ -7,7 +7,7 @@ The key holds a dict composed of three main parts:
 # The api section
 | Key          | Type | Role | Mandatory |
 |--------------|------|------|-----------|
-| data_sources | dict |      | Yes       |
+| data_sources | dict |    a  | Yes       |
 | data_sets    | list |      | Yes       |
 | render       | dict |      | Yes       |
 | transform    | list |      | No        |
