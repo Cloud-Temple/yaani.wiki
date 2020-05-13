@@ -20,6 +20,12 @@ transform:  # optional key
   ...
 ```
 
+| Key          | Type | Role                                        | Mandatory |
+|--------------|------|---------------------------------------------|-----------|
+| data_sources | dict | Declare and define data sources             | Yes       |
+| data_sets    | list | Declare and define data sets                | Yes       |
+| render       | dict | Configure rendering process                 | Yes       |
+| transform    | list | Configure custom configuration of inventory | No        |
 
 Here are the sections of the configuration :
  - data_sources : This section is used for data sources declaration.
@@ -77,19 +83,27 @@ The data_sources section of the configuration file is defined as follows: it is 
 Here is an example of a 'data_sources' configuration:
 ```yaml
 data_sources:
-    <Src name A>:
-        type: file
-        args:
-            ...
-    <Src name B>:
-        type: netbox_api
-        args:
-            ...
+  <Src name A>:
+    type: file
+    args:
+      ...
+  <Src name B>:
+    type: netbox_api
+    args:
+      ...
 ```
+
 
 A source configuration is a dictionary that always includes two keys:
  - 'type': It indicates the type of source to declare
  - 'args': It indicates the required arguments of a source definition.
+
+| Key          | Type   | Role                                  | Mandatory |
+|--------------|--------|---------------------------------------|-----------|
+| data_sources | dict   | Declare and define data sources       | Yes       |
+| <src name>   | dict   | Define the new source name            | Yes       |
+| type         | string | Determine the source type             | Yes       |
+| args         | dict   | Configure the source to be registered | Yes       |
 
 *__N. B.__: It is intersting to note that no actual data is extracted at the time Yaani processes data sources. It is only when the next section is processed that time may be consummed by data extraction process.*
 
@@ -100,9 +114,15 @@ The 'args' value must be a dictionary that matches the following specifications.
 
 ```yaml
 args:
-    path: "/example/towards/your/file"  # Mandatory
-    content_type: json or yaml  # Mandatory
+  path: "/example/towards/your/file"  # Mandatory
+  content_type: json or yaml  # Mandatory
 ```
+
+| Key          | Type   | Role                                  | Mandatory |
+|--------------|--------|---------------------------------------|-----------|
+| args         | dict   | Configure the source to be registered | Yes       |
+| path         | string | Determine the path of your file       | Yes       |
+| content_type | string | Determine the format of your data     | Yes       |
 
 The 'path' argument points out to the file that provides data.
 The 'content_type' represents the data format that is to be read from the source. It is a string that can only be 'json' or 'yaml'. It is case insensitive.
@@ -125,6 +145,12 @@ args:
     path: "/example/towards/your/file"  # Mandatory
     content_type: json | yaml  # Mandatory
 ```
+
+| Key          | Type   | Role                                  | Mandatory |
+|--------------|--------|---------------------------------------|-----------|
+| args         | dict   | Configure the source to be registered | Yes       |
+| path         | string | Determine the path of your file       | Yes       |
+| content_type | string | Determine the format of your data     | Yes       |
 
 The 'path' argument points out to the file that provides data.
 The 'content_type' represents the data format that is to be read from the source. It is a string that can only be 'json' or 'yaml'. It is case insensitive.
@@ -157,6 +183,15 @@ args:
   ssl_verify: True | False                                     # optional
 
 ```
+
+| Key              | Type   | Role                                    | Mandatory |
+|------------------|--------|-----------------------------------------|-----------|
+| args             | dict   | Configure the source to be registered   | Yes       |
+| url              | string | Determine the URL of Netbox API         | Yes       |
+| token            | string | Determine the token to use with Netbox  | No        |
+| private_key      | string | Private key to use with Netbox API      | No        |
+| private_key_file | string | Private key file to use with Netbox API | No        |
+| ssl_verify       | bool   | Activate SSL verification               | No        |
 
 Please note that Netbox source operations are implemented using Pynetbox project. The arguments listed above are directly passed on to it.
 For more information about these arguments, please visit https://pynetbox.readthedocs.io/en/latest/.
@@ -224,6 +259,12 @@ args:
   ... # The arguments for data set creation
 ```
 
+| Key          | Type   | Role                                    | Mandatory |
+|--------------|--------|-----------------------------------------|-----------|
+| args         | dict   | Configure the set to be registered      | Yes       |
+| name         | string | The name of the new set                 | Yes       |
+| from         | string | The strategy used for set creration     | Yes       |
+
 Only the 'args' key structure changes between the different data set creation strategies.
 
 In the following section, it is explained the different data set creation strategies as well as the way they are configured.
@@ -243,6 +284,14 @@ args:
 ```
 The 'from' key must be set to 'source'.
 All keys are mandatory.
+
+| Key          | Type   | Role                                    | Mandatory |
+|--------------|--------|-----------------------------------------|-----------|
+| name         | string | The name of the new set                 | Yes       |
+| from         | string | The strategy used for set creration     | Yes       |
+| args         | dict   | Configure the set to be registered      | Yes       |
+| name         | string | The source to extract data from         | Yes       |
+| filter       | string | The JQ filter used to extract data      | Yes       |
 
 For example, to extract the content of the key 'interfaces', which is a list, in the data source 'srcA', we shall configure our data set this way:
 ```yaml
@@ -271,6 +320,14 @@ args:
 ```
 The 'from' key must be set to 'filtering'.
 All keys are mandatory.
+
+| Key          | Type   | Role                                    | Mandatory |
+|--------------|--------|-----------------------------------------|-----------|
+| name         | string | The name of the new set                 | Yes       |
+| from         | string | The strategy used for set creration     | Yes       |
+| args         | dict   | Configure the set to be registered      | Yes       |
+| name         | string | The set to extract data from            | Yes       |
+| filter       | string | The JQ filter used to handle data       | Yes       |
 
 *__IMPORTANT__: Please note that the jq filter must determine what is an element in your set. If you would just put '.interfaces', this would mean that an element is the entire 'interfaces' list. This may work but you would have to be coherent in the rest of the configuration file.*
 
